@@ -2,7 +2,7 @@ package alkaid
 
 import spinal.core._
 import spinal.lib._
-
+//啊啊啊啊啊啊啊啊啊啊啊啊啊啊
 // 模式0的SPI从机，每个字节高位先发。
 // 输入使用两级同步，字节状态使用系统时钟。
 case class SpiTransport() extends Component {
