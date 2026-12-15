@@ -35,6 +35,7 @@ case class AlkaidChipTop() extends Component {
     val afeGainMasks = out Vec(Bits(ChannelsPerGroup bits), GroupCount)
     val globalBias   = out Bits(10 bits)
     val groupBias    = out Vec(Bits(10 bits), GroupCount)
+    val biasEnable   = out Bool()
 
     // 十组模数转换结果
     val adcResults = Vec(slave(Stream(Bits(AdcWidth bits))), GroupCount)
@@ -46,7 +47,6 @@ case class AlkaidChipTop() extends Component {
     val flush         = out Bool()
 
     // 发送输出
-    val txWords      = master(Stream(Bits(20 bits)))
     val serialValid  = out Bool()
     val serialBit    = out Bool()
     val endOfWord    = out Bool()
@@ -59,7 +59,14 @@ case class AlkaidChipTop() extends Component {
   val acquisition  = new Acquisition()
   val readout      = new DigitalReadout()
   val linkTx       = new LinkTx()
-  val serializer   = new Serializer20()
+  val txClock = ClockDomain(
+    io.txClk,
+    io.txReset,
+    config = ClockDomainConfig(resetKind = SYNC, resetActiveLevel = HIGH)
+  )
+  val serializer = new ClockingArea(txClock) {
+    val core = new Serializer20()
+  }
 
   // SPI物理层
   spiTransport.io.sclk := io.spiSclk
@@ -77,9 +84,10 @@ case class AlkaidChipTop() extends Component {
   spiProtocol.io.partialByte      := spiTransport.io.partialByte
   spiProtocol.io.selected         := spiTransport.io.selected
 
-  // SPI与配置寄存器
+  // SPI与配置寄存器：同一帧内用组合读端口返回读数据，帧结束时提交写操作。
   spiProtocol.io.configRequest >> config.io.request
-  config.io.response >> spiProtocol.io.configResponse
+  config.io.readAddress := spiProtocol.io.readAddress
+  spiProtocol.io.readData := config.io.readData
   spiProtocol.io.status := config.io.statusByte
 
   config.io.busy         := acquisition.io.busy
@@ -89,7 +97,7 @@ case class AlkaidChipTop() extends Component {
 
   // 触发合并：外部触发与软件触发
   acquisition.io.trigger.valid := io.externalTrigger.valid || config.io.softTrigger.valid
-  io.externalTrigger.ready := acquisition.io.trigger.ready && io.externalTrigger.valid
+  io.externalTrigger.ready := acquisition.io.trigger.ready
   config.io.softTrigger.ready := acquisition.io.trigger.ready && !io.externalTrigger.valid
   acquisition.io.cancel := io.cancel || config.io.cancelPulse
 
@@ -117,15 +125,12 @@ case class AlkaidChipTop() extends Component {
   readout.io.bytes >> linkTx.io.bytes
   linkTx.io.txClk   := io.txClk
   linkTx.io.txReset := io.txReset
-  linkTx.io.words >> io.txWords
 
-  // 串行器与发送字
-  // 说明：目前只保留串行器实例和输出接口，位时钟域确定后再接入
-  serializer.io.words.valid := False
-  serializer.io.words.payload := 0
-  io.serialValid := serializer.io.serialValid
-  io.serialBit   := serializer.io.serialBit
-  io.endOfWord   := serializer.io.endOfWord
+  // 串行器直接消费发送域的 20 位字，MSB 先发，输出位时钟为 txClk。
+  linkTx.io.words >> serializer.core.io.words
+  io.serialValid := serializer.core.io.serialValid
+  io.serialBit   := serializer.core.io.serialBit
+  io.endOfWord   := serializer.core.io.endOfWord
 
   // 外部输出
   io.afeReset    := acquisition.io.afeReset
@@ -141,4 +146,5 @@ case class AlkaidChipTop() extends Component {
   io.afeGainMasks := config.io.gainMasks
   io.globalBias   := config.io.globalBias
   io.groupBias    := config.io.groupBias
+  io.biasEnable   := config.io.biasEnable
 }

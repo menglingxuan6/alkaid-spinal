@@ -1,5 +1,6 @@
 // Generator : SpinalHDL v1.12.3    git head : 591e64062329e5e2e2b81f4d52422948053edb97
 // Component : LinkTx
+// Git hash  : b0a618e1bfd1e51b168f34b120bf234907710783
 
 `timescale 1ns/1ps 
 module LinkTx (
@@ -68,7 +69,9 @@ module LinkTx (
     .bytes_payload_isK  (tx_encoder_bytes_payload_isK      ), //i
     .symbols_valid      (tx_encoder_symbols_valid          ), //o
     .symbols_ready      (tx_encoder_symbols_ready          ), //i
-    .symbols_payload    (tx_encoder_symbols_payload[9:0]   )  //o
+    .symbols_payload    (tx_encoder_symbols_payload[9:0]   ), //o
+    .txClk              (txClk                             ), //i
+    .txReset            (txReset                           )  //i
   );
   assign bytes_ready = ((! haveFirstByte) || pairs_io_push_ready);
   assign pairs_io_push_valid = (haveFirstByte && bytes_valid);

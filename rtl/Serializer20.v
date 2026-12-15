@@ -1,5 +1,6 @@
 // Generator : SpinalHDL v1.12.3    git head : 591e64062329e5e2e2b81f4d52422948053edb97
 // Component : Serializer20
+// Git hash  : b0a618e1bfd1e51b168f34b120bf234907710783
 
 `timescale 1ns/1ps 
 module Serializer20 (
@@ -9,8 +10,8 @@ module Serializer20 (
   output wire          serialValid,
   output wire          serialBit,
   output wire          endOfWord,
-  input  wire          clk,
-  input  wire          reset
+  input  wire          txClk,
+  input  wire          txReset
 );
 
   reg        [19:0]   shift;
@@ -26,8 +27,8 @@ module Serializer20 (
   assign serialBit = shift[19];
   assign endOfWord = last;
   assign words_fire = (words_valid && words_ready);
-  always @(posedge clk) begin
-    if(reset) begin
+  always @(posedge txClk) begin
+    if(txReset) begin
       shift <= 20'h0;
       remaining <= 5'h0;
     end else begin

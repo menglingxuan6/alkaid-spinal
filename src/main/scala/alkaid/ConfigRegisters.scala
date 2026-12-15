@@ -24,8 +24,12 @@ case class ConfigRegisters() extends Component {
   import AlkaidConfig._
 
   val io = new Bundle {
+    // 帧结束时提交的一次寄存器访问；写操作在此生效，读操作用于检查非法地址。
     val request  = slave(Stream(ConfigRequest()))
-    val response = master(Stream(ConfigResponse()))
+
+    // 读数据在 SPI 地址字节收到后即可组合读出，供同一帧的后两个返回字节使用。
+    val readAddress = in UInt(8 bits)
+    val readData    = out Bits(16 bits)
 
     val busy          = in Bool()
     val timeout       = in Bool()
@@ -76,142 +80,120 @@ case class ConfigRegisters() extends Component {
   val groupBiasActive   = Vec(Reg(Bits(10 bits)) init 0, GroupCount)
 
   // 状态与错误
-  val timeoutSticky     = RegInit(False)
+  val timeoutSticky      = RegInit(False)
   val captureErrorSticky = RegInit(False)
-  val accessErrorSticky = RegInit(False)
-  val triggerPending    = RegInit(False)
+  val accessErrorSticky  = RegInit(False)
+  val triggerPending     = RegInit(False)
 
   val scratch = Reg(Bits(16 bits)) init B"16'h5AA5"
 
-  val response = Reg(ConfigResponse())
-  val responseValid = RegInit(False)
-  io.response.valid := responseValid
-  io.response.payload := response
+  val liveStatus = B(0, 10 bits) ## io.buffersFull ## triggerPending ## accessErrorSticky ##
+    captureErrorSticky ## timeoutSticky ## io.busy
+  io.statusWord := liveStatus
+  io.statusByte := liveStatus(7 downto 0)
+
+  // 纯组合读端口：用于同一 SPI 帧内返回 A5、状态、读数据高/低字节。
+  def readValue(addr: UInt): Bits = {
+    val value = Bits(16 bits)
+    value := 0
+    switch(addr) {
+      is(0x00) { value := control }
+      is(0x01) { value := liveStatus }
+      is(0x10) { value := integrationShadow.asBits }
+      is(0x11) { value := settleShadow.asBits }
+      is(0x12) { value := watchdogShadow.asBits }
+      is(0x13) { value := resetWidthShadow.asBits }
+      is(0x14) { value := integrationActive.asBits }
+      is(0x15) { value := settleActive.asBits }
+      is(0x16) { value := watchdogActive.asBits }
+      is(0x17) { value := resetWidthActive.asBits }
+      is(0x30) { value := B(0, 6 bits) ## globalBiasShadow }
+      is(0x7E) { value := B"16'hA11D" }
+      is(0x7F) { value := scratch }
+    }
+
+    for (group <- 0 until GroupCount) {
+      val groupAddr = 0x20 + group
+      val biasAddr  = 0x31 + group
+      switch(addr) {
+        is(groupAddr) {
+          value := B(0, 16 - ChannelsPerGroup bits) ## gainShadow(group)
+        }
+        is(biasAddr) {
+          value := B(0, 6 bits) ## groupBiasShadow(group)
+        }
+      }
+    }
+    value
+  }
+
+  io.readData := readValue(io.readAddress)
 
   val address   = io.request.payload.address
   val write     = io.request.payload.write
   val writeData = io.request.payload.data
 
-  val commitRequest = io.request.valid && write && address === 2 && writeData(0)
+  // 帧结束后的访问请求在本拍完成；读数据已经通过 readValue 返回。
+  io.request.ready := True
+  val accessFire = io.request.fire
+
+  def inRange(lo: Int, hi: Int): Bool = {
+    (address >= U(lo, 8 bits)) && (address <= U(hi, 8 bits))
+  }
+
+  val readable = (address === 0x00) || (address === 0x01) ||
+    inRange(0x10, 0x17) || inRange(0x20, 0x29) || inRange(0x30, 0x3A) ||
+    (address === 0x7E) || (address === 0x7F)
+  val writable = (address <= U(0x04, 8 bits)) || inRange(0x10, 0x13) ||
+    inRange(0x20, 0x29) || inRange(0x30, 0x3A) || (address === 0x7F)
+  val badAddress = Mux(write, !writable, !readable)
+
+  val commitRequest  = accessFire && write && (address === 2) && writeData(0)
   val commitAccepted = commitRequest && !io.busy
 
-  // 响应只能完成一个再接受下一个
-  io.request.ready := (!responseValid || io.response.ready)
+  // 软件触发保持有效，直到采集模块真正握手接受。
+  io.softTrigger.valid := triggerPending
+  when(io.softTrigger.fire) {
+    triggerPending := False
+  }
 
-  val readData = Bits(16 bits)
-  val badAddress = Bool()
-  readData := 0
-  badAddress := True
-
-  switch(address) {
-    is(0x00) {
-      badAddress := False
-      readData := control
-      when(io.request.fire && write) { control := writeData }
-    }
-    is(0x01) {
-      badAddress := False
-      readData(0) := io.busy
-      readData(1) := timeoutSticky
-      readData(2) := captureErrorSticky
-      readData(3) := accessErrorSticky
-      readData(4) := triggerPending
-      readData(5) := io.buffersFull
-      when(io.request.fire && write) {
+  // 写操作。
+  when(accessFire && write) {
+    switch(address) {
+      is(0x00) {
+        control := writeData
+      }
+      is(0x01) {
         when(writeData(1)) { timeoutSticky := False }
         when(writeData(2)) { captureErrorSticky := False }
         when(writeData(3)) { accessErrorSticky := False }
       }
-    }
-    is(0x02) {
-      badAddress := !write
-    }
-    is(0x03) {
-      badAddress := !write
-      when(io.request.fire && write && writeData(0)) {
-        triggerPending := True
+      is(0x03) {
+        when(writeData(0)) { triggerPending := True }
       }
+      is(0x10) { integrationShadow := writeData.asUInt }
+      is(0x11) { settleShadow := writeData.asUInt }
+      is(0x12) { watchdogShadow := writeData.asUInt }
+      is(0x13) { resetWidthShadow := writeData.asUInt }
+      is(0x30) { globalBiasShadow := writeData(9 downto 0) }
+      is(0x7F) { scratch := writeData }
     }
-    is(0x04) {
-      badAddress := !write
-    }
-    is(0x10) {
-      badAddress := False
-      readData := integrationShadow.asBits
-      when(io.request.fire && write) { integrationShadow := writeData.asUInt }
-    }
-    is(0x11) {
-      badAddress := False
-      readData := settleShadow.asBits
-      when(io.request.fire && write) { settleShadow := writeData.asUInt }
-    }
-    is(0x12) {
-      badAddress := False
-      readData := watchdogShadow.asBits
-      when(io.request.fire && write) { watchdogShadow := writeData.asUInt }
-    }
-    is(0x13) {
-      badAddress := False
-      readData := resetWidthShadow.asBits
-      when(io.request.fire && write) { resetWidthShadow := writeData.asUInt }
-    }
-    is(0x14) {
-      badAddress := write
-      readData := integrationActive.asBits
-    }
-    is(0x15) {
-      badAddress := write
-      readData := settleActive.asBits
-    }
-    is(0x16) {
-      badAddress := write
-      readData := watchdogActive.asBits
-    }
-    is(0x17) {
-      badAddress := write
-      readData := resetWidthActive.asBits
-    }
-    is(0x30) {
-      badAddress := False
-      readData := B(0, 6 bits) ## globalBiasShadow
-      when(io.request.fire && write) { globalBiasShadow := writeData(9 downto 0) }
-    }
-    is(0x7E) {
-      badAddress := write
-      readData := B"16'hA11D"
-    }
-    is(0x7F) {
-      badAddress := False
-      readData := scratch
-      when(io.request.fire && write) { scratch := writeData }
-    }
-  }
 
-  for (group <- 0 until GroupCount) {
-    val groupAddr = 0x20 + group
-    switch(address) {
-      is(groupAddr) {
-        badAddress := False
-        readData := B(0, 16 - ChannelsPerGroup bits) ## gainShadow(group)
-        when(io.request.fire && write) {
+    for (group <- 0 until GroupCount) {
+      val groupAddr = 0x20 + group
+      val biasAddr  = 0x31 + group
+      switch(address) {
+        is(groupAddr) {
           gainShadow(group) := writeData(ChannelsPerGroup - 1 downto 0)
         }
-      }
-    }
-
-    val biasAddr = 0x31 + group
-    switch(address) {
-      is(biasAddr) {
-        badAddress := False
-        readData := B(0, 6 bits) ## groupBiasShadow(group)
-        when(io.request.fire && write) {
+        is(biasAddr) {
           groupBiasShadow(group) := writeData(9 downto 0)
         }
       }
     }
   }
 
-  // 提交配置，整体切换活动寄存器
+  // 提交配置：把整套影子寄存器原子切换到活动寄存器。
   when(commitAccepted) {
     integrationActive := integrationShadow
     settleActive      := settleShadow
@@ -225,31 +207,16 @@ case class ConfigRegisters() extends Component {
     accessErrorSticky := True
   }
 
-  // 软件触发保持有效直到被采集模块接受
-  io.softTrigger.valid := triggerPending
-  when(io.softTrigger.ready) {
-    triggerPending := False
-  }
+  // 取消产生一个单周期脉冲。
+  io.cancelPulse := accessFire && write && (address === 4) && writeData(0)
 
-  // 取消产生一个单周期脉冲
-  io.cancelPulse := io.request.fire && write && address === 4 && writeData(0)
-
-  // 外部错误进入粘滞状态
+  // 外部错误进入粘滞状态。
   when(io.timeout) { timeoutSticky := True }
   when(io.captureError) { captureErrorSticky := True }
 
-  // 非法访问记录错误
-  when(io.request.fire && badAddress) {
+  // 非法访问记录错误。
+  when(accessFire && badAddress) {
     accessErrorSticky := True
-  }
-
-  when(io.response.fire) {
-    responseValid := False
-  }
-  when(io.request.fire) {
-    responseValid := True
-    response.data := Mux(write, B(0, 16 bits), readData)
-    response.error := badAddress
   }
 
   io.integrationCycles := integrationActive
@@ -259,9 +226,4 @@ case class ConfigRegisters() extends Component {
   io.gainMasks         := gainActive
   io.globalBias        := globalBiasActive
   io.groupBias         := groupBiasActive
-
-  val status = B(0, 10 bits) ## io.buffersFull ## triggerPending ## accessErrorSticky ##
-    captureErrorSticky ## timeoutSticky ## io.busy
-  io.statusWord := status
-  io.statusByte := status(7 downto 0)
 }

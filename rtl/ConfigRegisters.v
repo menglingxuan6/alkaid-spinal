@@ -1,5 +1,6 @@
 // Generator : SpinalHDL v1.12.3    git head : 591e64062329e5e2e2b81f4d52422948053edb97
 // Component : ConfigRegisters
+// Git hash  : b0a618e1bfd1e51b168f34b120bf234907710783
 
 `timescale 1ns/1ps 
 module ConfigRegisters (
@@ -8,10 +9,8 @@ module ConfigRegisters (
   input  wire          request_payload_write,
   input  wire [7:0]    request_payload_address,
   input  wire [15:0]   request_payload_data,
-  output wire          response_valid,
-  input  wire          response_ready,
-  output wire [15:0]   response_payload_data,
-  output wire          response_payload_error,
+  input  wire [7:0]    readAddress,
+  output wire [15:0]   readData,
   input  wire          busy,
   input  wire          timeout,
   input  wire          captureError,
@@ -108,485 +107,193 @@ module ConfigRegisters (
   reg                 accessErrorSticky;
   reg                 triggerPending;
   reg        [15:0]   scratch;
-  reg        [15:0]   response_data;
-  reg                 response_error;
-  reg                 responseValid;
+  wire       [15:0]   liveStatus;
+  reg        [15:0]   _zz_readData;
+  wire                accessFire;
+  wire                readable;
+  wire                writable;
+  wire                badAddress;
   wire                commitRequest;
   wire                commitAccepted;
-  reg        [15:0]   readData;
-  reg                 badAddress;
-  wire                request_fire;
-  wire                when_ConfigRegisters_l110;
-  wire                when_ConfigRegisters_l120;
-  wire                when_ConfigRegisters_l121;
-  wire                when_ConfigRegisters_l122;
-  wire                when_ConfigRegisters_l123;
-  wire                when_ConfigRegisters_l131;
-  wire                when_ConfigRegisters_l141;
-  wire                when_ConfigRegisters_l146;
-  wire                when_ConfigRegisters_l151;
-  wire                when_ConfigRegisters_l156;
-  wire                when_ConfigRegisters_l177;
-  wire                when_ConfigRegisters_l186;
-  wire                when_ConfigRegisters_l196;
-  wire                when_ConfigRegisters_l207;
-  wire                when_ConfigRegisters_l196_1;
-  wire                when_ConfigRegisters_l207_1;
-  wire                when_ConfigRegisters_l196_2;
-  wire                when_ConfigRegisters_l207_2;
-  wire                when_ConfigRegisters_l196_3;
-  wire                when_ConfigRegisters_l207_3;
-  wire                when_ConfigRegisters_l196_4;
-  wire                when_ConfigRegisters_l207_4;
-  wire                when_ConfigRegisters_l196_5;
-  wire                when_ConfigRegisters_l207_5;
-  wire                when_ConfigRegisters_l196_6;
-  wire                when_ConfigRegisters_l207_6;
-  wire                when_ConfigRegisters_l196_7;
-  wire                when_ConfigRegisters_l207_7;
-  wire                when_ConfigRegisters_l196_8;
-  wire                when_ConfigRegisters_l207_8;
-  wire                when_ConfigRegisters_l196_9;
-  wire                when_ConfigRegisters_l207_9;
-  wire                when_ConfigRegisters_l224;
-  wire                when_ConfigRegisters_l242;
-  wire                response_fire;
-  wire       [15:0]   status;
+  wire                softTrigger_fire;
+  wire                when_ConfigRegisters_l161;
+  wire                when_ConfigRegisters_l167;
+  wire                when_ConfigRegisters_l168;
+  wire                when_ConfigRegisters_l169;
+  wire                when_ConfigRegisters_l172;
+  wire                when_ConfigRegisters_l206;
+  wire                when_ConfigRegisters_l218;
 
   assign acquisitionEnable = control[0];
   assign biasEnable = control[1];
-  assign response_valid = responseValid;
-  assign response_payload_data = response_data;
-  assign response_payload_error = response_error;
-  assign commitRequest = (((request_valid && request_payload_write) && (request_payload_address == 8'h02)) && request_payload_data[0]);
+  assign liveStatus = {{{{{{10'h0,buffersFull},triggerPending},accessErrorSticky},captureErrorSticky},timeoutSticky},busy};
+  assign statusWord = liveStatus;
+  assign statusByte = liveStatus[7 : 0];
+  always @(*) begin
+    _zz_readData = 16'h0;
+    case(readAddress)
+      8'h0 : begin
+        _zz_readData = control;
+      end
+      8'h01 : begin
+        _zz_readData = liveStatus;
+      end
+      8'h10 : begin
+        _zz_readData = integrationShadow;
+      end
+      8'h11 : begin
+        _zz_readData = settleShadow;
+      end
+      8'h12 : begin
+        _zz_readData = watchdogShadow;
+      end
+      8'h13 : begin
+        _zz_readData = resetWidthShadow;
+      end
+      8'h14 : begin
+        _zz_readData = integrationActive;
+      end
+      8'h15 : begin
+        _zz_readData = settleActive;
+      end
+      8'h16 : begin
+        _zz_readData = watchdogActive;
+      end
+      8'h17 : begin
+        _zz_readData = resetWidthActive;
+      end
+      8'h30 : begin
+        _zz_readData = {6'h0,globalBiasShadow};
+      end
+      8'h7e : begin
+        _zz_readData = 16'ha11d;
+      end
+      8'h7f : begin
+        _zz_readData = scratch;
+      end
+      default : begin
+      end
+    endcase
+    case(readAddress)
+      8'h20 : begin
+        _zz_readData = {4'b0000,gainShadow_0};
+      end
+      8'h31 : begin
+        _zz_readData = {6'h0,groupBiasShadow_0};
+      end
+      default : begin
+      end
+    endcase
+    case(readAddress)
+      8'h21 : begin
+        _zz_readData = {4'b0000,gainShadow_1};
+      end
+      8'h32 : begin
+        _zz_readData = {6'h0,groupBiasShadow_1};
+      end
+      default : begin
+      end
+    endcase
+    case(readAddress)
+      8'h22 : begin
+        _zz_readData = {4'b0000,gainShadow_2};
+      end
+      8'h33 : begin
+        _zz_readData = {6'h0,groupBiasShadow_2};
+      end
+      default : begin
+      end
+    endcase
+    case(readAddress)
+      8'h23 : begin
+        _zz_readData = {4'b0000,gainShadow_3};
+      end
+      8'h34 : begin
+        _zz_readData = {6'h0,groupBiasShadow_3};
+      end
+      default : begin
+      end
+    endcase
+    case(readAddress)
+      8'h24 : begin
+        _zz_readData = {4'b0000,gainShadow_4};
+      end
+      8'h35 : begin
+        _zz_readData = {6'h0,groupBiasShadow_4};
+      end
+      default : begin
+      end
+    endcase
+    case(readAddress)
+      8'h25 : begin
+        _zz_readData = {4'b0000,gainShadow_5};
+      end
+      8'h36 : begin
+        _zz_readData = {6'h0,groupBiasShadow_5};
+      end
+      default : begin
+      end
+    endcase
+    case(readAddress)
+      8'h26 : begin
+        _zz_readData = {4'b0000,gainShadow_6};
+      end
+      8'h37 : begin
+        _zz_readData = {6'h0,groupBiasShadow_6};
+      end
+      default : begin
+      end
+    endcase
+    case(readAddress)
+      8'h27 : begin
+        _zz_readData = {4'b0000,gainShadow_7};
+      end
+      8'h38 : begin
+        _zz_readData = {6'h0,groupBiasShadow_7};
+      end
+      default : begin
+      end
+    endcase
+    case(readAddress)
+      8'h28 : begin
+        _zz_readData = {4'b0000,gainShadow_8};
+      end
+      8'h39 : begin
+        _zz_readData = {6'h0,groupBiasShadow_8};
+      end
+      default : begin
+      end
+    endcase
+    case(readAddress)
+      8'h29 : begin
+        _zz_readData = {4'b0000,gainShadow_9};
+      end
+      8'h3a : begin
+        _zz_readData = {6'h0,groupBiasShadow_9};
+      end
+      default : begin
+      end
+    endcase
+  end
+
+  assign readData = _zz_readData;
+  assign request_ready = 1'b1;
+  assign accessFire = (request_valid && request_ready);
+  assign readable = (((((((request_payload_address == 8'h0) || (request_payload_address == 8'h01)) || ((8'h10 <= request_payload_address) && (request_payload_address <= 8'h17))) || ((8'h20 <= request_payload_address) && (request_payload_address <= 8'h29))) || ((8'h30 <= request_payload_address) && (request_payload_address <= 8'h3a))) || (request_payload_address == 8'h7e)) || (request_payload_address == 8'h7f));
+  assign writable = (((((request_payload_address <= 8'h04) || ((8'h10 <= request_payload_address) && (request_payload_address <= 8'h13))) || ((8'h20 <= request_payload_address) && (request_payload_address <= 8'h29))) || ((8'h30 <= request_payload_address) && (request_payload_address <= 8'h3a))) || (request_payload_address == 8'h7f));
+  assign badAddress = (request_payload_write ? (! writable) : (! readable));
+  assign commitRequest = (((accessFire && request_payload_write) && (request_payload_address == 8'h02)) && request_payload_data[0]);
   assign commitAccepted = (commitRequest && (! busy));
-  assign request_ready = ((! responseValid) || response_ready);
-  always @(*) begin
-    readData = 16'h0;
-    case(request_payload_address)
-      8'h0 : begin
-        readData = control;
-      end
-      8'h01 : begin
-        readData[0] = busy;
-        readData[1] = timeoutSticky;
-        readData[2] = captureErrorSticky;
-        readData[3] = accessErrorSticky;
-        readData[4] = triggerPending;
-        readData[5] = buffersFull;
-      end
-      8'h10 : begin
-        readData = integrationShadow;
-      end
-      8'h11 : begin
-        readData = settleShadow;
-      end
-      8'h12 : begin
-        readData = watchdogShadow;
-      end
-      8'h13 : begin
-        readData = resetWidthShadow;
-      end
-      8'h14 : begin
-        readData = integrationActive;
-      end
-      8'h15 : begin
-        readData = settleActive;
-      end
-      8'h16 : begin
-        readData = watchdogActive;
-      end
-      8'h17 : begin
-        readData = resetWidthActive;
-      end
-      8'h30 : begin
-        readData = {6'h0,globalBiasShadow};
-      end
-      8'h7e : begin
-        readData = 16'ha11d;
-      end
-      8'h7f : begin
-        readData = scratch;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h20 : begin
-        readData = {4'b0000,gainShadow_0};
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h31 : begin
-        readData = {6'h0,groupBiasShadow_0};
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h21 : begin
-        readData = {4'b0000,gainShadow_1};
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h32 : begin
-        readData = {6'h0,groupBiasShadow_1};
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h22 : begin
-        readData = {4'b0000,gainShadow_2};
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h33 : begin
-        readData = {6'h0,groupBiasShadow_2};
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h23 : begin
-        readData = {4'b0000,gainShadow_3};
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h34 : begin
-        readData = {6'h0,groupBiasShadow_3};
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h24 : begin
-        readData = {4'b0000,gainShadow_4};
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h35 : begin
-        readData = {6'h0,groupBiasShadow_4};
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h25 : begin
-        readData = {4'b0000,gainShadow_5};
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h36 : begin
-        readData = {6'h0,groupBiasShadow_5};
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h26 : begin
-        readData = {4'b0000,gainShadow_6};
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h37 : begin
-        readData = {6'h0,groupBiasShadow_6};
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h27 : begin
-        readData = {4'b0000,gainShadow_7};
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h38 : begin
-        readData = {6'h0,groupBiasShadow_7};
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h28 : begin
-        readData = {4'b0000,gainShadow_8};
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h39 : begin
-        readData = {6'h0,groupBiasShadow_8};
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h29 : begin
-        readData = {4'b0000,gainShadow_9};
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h3a : begin
-        readData = {6'h0,groupBiasShadow_9};
-      end
-      default : begin
-      end
-    endcase
-  end
-
-  always @(*) begin
-    badAddress = 1'b1;
-    case(request_payload_address)
-      8'h0 : begin
-        badAddress = 1'b0;
-      end
-      8'h01 : begin
-        badAddress = 1'b0;
-      end
-      8'h02 : begin
-        badAddress = (! request_payload_write);
-      end
-      8'h03 : begin
-        badAddress = (! request_payload_write);
-      end
-      8'h04 : begin
-        badAddress = (! request_payload_write);
-      end
-      8'h10 : begin
-        badAddress = 1'b0;
-      end
-      8'h11 : begin
-        badAddress = 1'b0;
-      end
-      8'h12 : begin
-        badAddress = 1'b0;
-      end
-      8'h13 : begin
-        badAddress = 1'b0;
-      end
-      8'h14 : begin
-        badAddress = request_payload_write;
-      end
-      8'h15 : begin
-        badAddress = request_payload_write;
-      end
-      8'h16 : begin
-        badAddress = request_payload_write;
-      end
-      8'h17 : begin
-        badAddress = request_payload_write;
-      end
-      8'h30 : begin
-        badAddress = 1'b0;
-      end
-      8'h7e : begin
-        badAddress = request_payload_write;
-      end
-      8'h7f : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h20 : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h31 : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h21 : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h32 : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h22 : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h33 : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h23 : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h34 : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h24 : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h35 : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h25 : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h36 : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h26 : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h37 : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h27 : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h38 : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h28 : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h39 : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h29 : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-    case(request_payload_address)
-      8'h3a : begin
-        badAddress = 1'b0;
-      end
-      default : begin
-      end
-    endcase
-  end
-
-  assign request_fire = (request_valid && request_ready);
-  assign when_ConfigRegisters_l110 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l120 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l121 = request_payload_data[1];
-  assign when_ConfigRegisters_l122 = request_payload_data[2];
-  assign when_ConfigRegisters_l123 = request_payload_data[3];
-  assign when_ConfigRegisters_l131 = ((request_fire && request_payload_write) && request_payload_data[0]);
-  assign when_ConfigRegisters_l141 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l146 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l151 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l156 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l177 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l186 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l196 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l207 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l196_1 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l207_1 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l196_2 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l207_2 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l196_3 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l207_3 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l196_4 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l207_4 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l196_5 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l207_5 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l196_6 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l207_6 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l196_7 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l207_7 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l196_8 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l207_8 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l196_9 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l207_9 = (request_fire && request_payload_write);
-  assign when_ConfigRegisters_l224 = (commitRequest && busy);
   assign softTrigger_valid = triggerPending;
-  assign cancelPulse = (((request_fire && request_payload_write) && (request_payload_address == 8'h04)) && request_payload_data[0]);
-  assign when_ConfigRegisters_l242 = (request_fire && badAddress);
-  assign response_fire = (response_valid && response_ready);
+  assign softTrigger_fire = (softTrigger_valid && softTrigger_ready);
+  assign when_ConfigRegisters_l161 = (accessFire && request_payload_write);
+  assign when_ConfigRegisters_l167 = request_payload_data[1];
+  assign when_ConfigRegisters_l168 = request_payload_data[2];
+  assign when_ConfigRegisters_l169 = request_payload_data[3];
+  assign when_ConfigRegisters_l172 = request_payload_data[0];
+  assign when_ConfigRegisters_l206 = (commitRequest && busy);
+  assign cancelPulse = (((accessFire && request_payload_write) && (request_payload_address == 8'h04)) && request_payload_data[0]);
+  assign when_ConfigRegisters_l218 = (accessFire && badAddress);
   assign integrationCycles = integrationActive;
   assign settleCycles = settleActive;
   assign watchdogCycles = watchdogActive;
@@ -612,9 +319,6 @@ module ConfigRegisters (
   assign groupBias_7 = groupBiasActive_7;
   assign groupBias_8 = groupBiasActive_8;
   assign groupBias_9 = groupBiasActive_9;
-  assign status = {{{{{{10'h0,buffersFull},triggerPending},accessErrorSticky},captureErrorSticky},timeoutSticky},busy};
-  assign statusWord = status;
-  assign statusByte = status[7 : 0];
   always @(posedge clk) begin
     if(reset) begin
       control <= 16'h0;
@@ -673,245 +377,153 @@ module ConfigRegisters (
       accessErrorSticky <= 1'b0;
       triggerPending <= 1'b0;
       scratch <= 16'h5aa5;
-      responseValid <= 1'b0;
     end else begin
-      case(request_payload_address)
-        8'h0 : begin
-          if(when_ConfigRegisters_l110) begin
+      if(softTrigger_fire) begin
+        triggerPending <= 1'b0;
+      end
+      if(when_ConfigRegisters_l161) begin
+        case(request_payload_address)
+          8'h0 : begin
             control <= request_payload_data;
           end
-        end
-        8'h01 : begin
-          if(when_ConfigRegisters_l120) begin
-            if(when_ConfigRegisters_l121) begin
+          8'h01 : begin
+            if(when_ConfigRegisters_l167) begin
               timeoutSticky <= 1'b0;
             end
-            if(when_ConfigRegisters_l122) begin
+            if(when_ConfigRegisters_l168) begin
               captureErrorSticky <= 1'b0;
             end
-            if(when_ConfigRegisters_l123) begin
+            if(when_ConfigRegisters_l169) begin
               accessErrorSticky <= 1'b0;
             end
           end
-        end
-        8'h03 : begin
-          if(when_ConfigRegisters_l131) begin
-            triggerPending <= 1'b1;
+          8'h03 : begin
+            if(when_ConfigRegisters_l172) begin
+              triggerPending <= 1'b1;
+            end
           end
-        end
-        8'h10 : begin
-          if(when_ConfigRegisters_l141) begin
+          8'h10 : begin
             integrationShadow <= request_payload_data;
           end
-        end
-        8'h11 : begin
-          if(when_ConfigRegisters_l146) begin
+          8'h11 : begin
             settleShadow <= request_payload_data;
           end
-        end
-        8'h12 : begin
-          if(when_ConfigRegisters_l151) begin
+          8'h12 : begin
             watchdogShadow <= request_payload_data;
           end
-        end
-        8'h13 : begin
-          if(when_ConfigRegisters_l156) begin
+          8'h13 : begin
             resetWidthShadow <= request_payload_data;
           end
-        end
-        8'h30 : begin
-          if(when_ConfigRegisters_l177) begin
+          8'h30 : begin
             globalBiasShadow <= request_payload_data[9 : 0];
           end
-        end
-        8'h7f : begin
-          if(when_ConfigRegisters_l186) begin
+          8'h7f : begin
             scratch <= request_payload_data;
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h20 : begin
-          if(when_ConfigRegisters_l196) begin
+          default : begin
+          end
+        endcase
+        case(request_payload_address)
+          8'h20 : begin
             gainShadow_0 <= request_payload_data[11 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h31 : begin
-          if(when_ConfigRegisters_l207) begin
+          8'h31 : begin
             groupBiasShadow_0 <= request_payload_data[9 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h21 : begin
-          if(when_ConfigRegisters_l196_1) begin
+          default : begin
+          end
+        endcase
+        case(request_payload_address)
+          8'h21 : begin
             gainShadow_1 <= request_payload_data[11 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h32 : begin
-          if(when_ConfigRegisters_l207_1) begin
+          8'h32 : begin
             groupBiasShadow_1 <= request_payload_data[9 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h22 : begin
-          if(when_ConfigRegisters_l196_2) begin
+          default : begin
+          end
+        endcase
+        case(request_payload_address)
+          8'h22 : begin
             gainShadow_2 <= request_payload_data[11 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h33 : begin
-          if(when_ConfigRegisters_l207_2) begin
+          8'h33 : begin
             groupBiasShadow_2 <= request_payload_data[9 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h23 : begin
-          if(when_ConfigRegisters_l196_3) begin
+          default : begin
+          end
+        endcase
+        case(request_payload_address)
+          8'h23 : begin
             gainShadow_3 <= request_payload_data[11 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h34 : begin
-          if(when_ConfigRegisters_l207_3) begin
+          8'h34 : begin
             groupBiasShadow_3 <= request_payload_data[9 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h24 : begin
-          if(when_ConfigRegisters_l196_4) begin
+          default : begin
+          end
+        endcase
+        case(request_payload_address)
+          8'h24 : begin
             gainShadow_4 <= request_payload_data[11 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h35 : begin
-          if(when_ConfigRegisters_l207_4) begin
+          8'h35 : begin
             groupBiasShadow_4 <= request_payload_data[9 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h25 : begin
-          if(when_ConfigRegisters_l196_5) begin
+          default : begin
+          end
+        endcase
+        case(request_payload_address)
+          8'h25 : begin
             gainShadow_5 <= request_payload_data[11 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h36 : begin
-          if(when_ConfigRegisters_l207_5) begin
+          8'h36 : begin
             groupBiasShadow_5 <= request_payload_data[9 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h26 : begin
-          if(when_ConfigRegisters_l196_6) begin
+          default : begin
+          end
+        endcase
+        case(request_payload_address)
+          8'h26 : begin
             gainShadow_6 <= request_payload_data[11 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h37 : begin
-          if(when_ConfigRegisters_l207_6) begin
+          8'h37 : begin
             groupBiasShadow_6 <= request_payload_data[9 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h27 : begin
-          if(when_ConfigRegisters_l196_7) begin
+          default : begin
+          end
+        endcase
+        case(request_payload_address)
+          8'h27 : begin
             gainShadow_7 <= request_payload_data[11 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h38 : begin
-          if(when_ConfigRegisters_l207_7) begin
+          8'h38 : begin
             groupBiasShadow_7 <= request_payload_data[9 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h28 : begin
-          if(when_ConfigRegisters_l196_8) begin
+          default : begin
+          end
+        endcase
+        case(request_payload_address)
+          8'h28 : begin
             gainShadow_8 <= request_payload_data[11 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h39 : begin
-          if(when_ConfigRegisters_l207_8) begin
+          8'h39 : begin
             groupBiasShadow_8 <= request_payload_data[9 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h29 : begin
-          if(when_ConfigRegisters_l196_9) begin
+          default : begin
+          end
+        endcase
+        case(request_payload_address)
+          8'h29 : begin
             gainShadow_9 <= request_payload_data[11 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
-      case(request_payload_address)
-        8'h3a : begin
-          if(when_ConfigRegisters_l207_9) begin
+          8'h3a : begin
             groupBiasShadow_9 <= request_payload_data[9 : 0];
           end
-        end
-        default : begin
-        end
-      endcase
+          default : begin
+          end
+        endcase
+      end
       if(commitAccepted) begin
         integrationActive <= integrationShadow;
         settleActive <= settleShadow;
@@ -939,11 +551,8 @@ module ConfigRegisters (
         groupBiasActive_8 <= groupBiasShadow_8;
         groupBiasActive_9 <= groupBiasShadow_9;
       end
-      if(when_ConfigRegisters_l224) begin
+      if(when_ConfigRegisters_l206) begin
         accessErrorSticky <= 1'b1;
-      end
-      if(softTrigger_ready) begin
-        triggerPending <= 1'b0;
       end
       if(timeout) begin
         timeoutSticky <= 1'b1;
@@ -951,22 +560,9 @@ module ConfigRegisters (
       if(captureError) begin
         captureErrorSticky <= 1'b1;
       end
-      if(when_ConfigRegisters_l242) begin
+      if(when_ConfigRegisters_l218) begin
         accessErrorSticky <= 1'b1;
       end
-      if(response_fire) begin
-        responseValid <= 1'b0;
-      end
-      if(request_fire) begin
-        responseValid <= 1'b1;
-      end
-    end
-  end
-
-  always @(posedge clk) begin
-    if(request_fire) begin
-      response_data <= (request_payload_write ? 16'h0 : readData);
-      response_error <= badAddress;
     end
   end
 

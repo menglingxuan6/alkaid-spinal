@@ -3,7 +3,6 @@ rtl/BufferCC_3.v
 rtl/BufferCC_4.v
 rtl/BufferCC.v
 rtl/BufferCC_2.v
-rtl/StreamFifo.v
 rtl/FrameStore.v
 rtl/PacketFramer.v
 rtl/StreamFifoCC.v

@@ -1,5 +1,6 @@
 // Generator : SpinalHDL v1.12.3    git head : 591e64062329e5e2e2b81f4d52422948053edb97
 // Component : AlkaidChipTop
+// Git hash  : b0a618e1bfd1e51b168f34b120bf234907710783
 
 `timescale 1ns/1ps 
 module AlkaidChipTop (
@@ -41,6 +42,7 @@ module AlkaidChipTop (
   output wire [9:0]    groupBias_7,
   output wire [9:0]    groupBias_8,
   output wire [9:0]    groupBias_9,
+  output wire          biasEnable,
   input  wire          adcResults_0_valid,
   output wire          adcResults_0_ready,
   input  wire [11:0]   adcResults_0_payload,
@@ -75,9 +77,6 @@ module AlkaidChipTop (
   output wire          timeout,
   output wire          captureError,
   output wire          flush,
-  output wire          txWords_valid,
-  input  wire          txWords_ready,
-  output wire [19:0]   txWords_payload,
   output wire          serialValid,
   output wire          serialBit,
   output wire          endOfWord,
@@ -103,15 +102,13 @@ module AlkaidChipTop (
   wire                spiProtocol_tx_valid;
   wire       [7:0]    spiProtocol_tx_payload;
   wire                spiProtocol_frameError;
+  wire       [7:0]    spiProtocol_readAddress;
   wire                spiProtocol_configRequest_valid;
   wire                spiProtocol_configRequest_payload_write;
   wire       [7:0]    spiProtocol_configRequest_payload_address;
   wire       [15:0]   spiProtocol_configRequest_payload_data;
-  wire                spiProtocol_configResponse_ready;
   wire                config_1_request_ready;
-  wire                config_1_response_valid;
-  wire       [15:0]   config_1_response_payload_data;
-  wire                config_1_response_payload_error;
+  wire       [15:0]   config_1_readData;
   wire                config_1_softTrigger_valid;
   wire                config_1_cancelPulse;
   wire                config_1_acquisitionEnable;
@@ -224,10 +221,10 @@ module AlkaidChipTop (
   wire                linkTx_1_bytes_ready;
   wire                linkTx_1_words_valid;
   wire       [19:0]   linkTx_1_words_payload;
-  wire                serializer_words_ready;
-  wire                serializer_serialValid;
-  wire                serializer_serialBit;
-  wire                serializer_endOfWord;
+  wire                serializer_core_words_ready;
+  wire                serializer_core_serialValid;
+  wire                serializer_core_serialBit;
+  wire                serializer_core_endOfWord;
 
   SpiTransport spiTransport_1 (
     .sclk             (spiSclk                        ), //i
@@ -263,15 +260,13 @@ module AlkaidChipTop (
     .selected                      (spiTransport_1_selected                       ), //i
     .status                        (config_1_statusByte[7:0]                      ), //i
     .frameError                    (spiProtocol_frameError                        ), //o
+    .readAddress                   (spiProtocol_readAddress[7:0]                  ), //o
+    .readData                      (config_1_readData[15:0]                       ), //i
     .configRequest_valid           (spiProtocol_configRequest_valid               ), //o
     .configRequest_ready           (config_1_request_ready                        ), //i
     .configRequest_payload_write   (spiProtocol_configRequest_payload_write       ), //o
     .configRequest_payload_address (spiProtocol_configRequest_payload_address[7:0]), //o
     .configRequest_payload_data    (spiProtocol_configRequest_payload_data[15:0]  ), //o
-    .configResponse_valid          (config_1_response_valid                       ), //i
-    .configResponse_ready          (spiProtocol_configResponse_ready              ), //o
-    .configResponse_payload_data   (config_1_response_payload_data[15:0]          ), //i
-    .configResponse_payload_error  (config_1_response_payload_error               ), //i
     .clk                           (clk                                           ), //i
     .reset                         (reset                                         )  //i
   );
@@ -281,10 +276,8 @@ module AlkaidChipTop (
     .request_payload_write   (spiProtocol_configRequest_payload_write       ), //i
     .request_payload_address (spiProtocol_configRequest_payload_address[7:0]), //i
     .request_payload_data    (spiProtocol_configRequest_payload_data[15:0]  ), //i
-    .response_valid          (config_1_response_valid                       ), //o
-    .response_ready          (spiProtocol_configResponse_ready              ), //i
-    .response_payload_data   (config_1_response_payload_data[15:0]          ), //o
-    .response_payload_error  (config_1_response_payload_error               ), //o
+    .readAddress             (spiProtocol_readAddress[7:0]                  ), //i
+    .readData                (config_1_readData[15:0]                       ), //o
     .busy                    (acquisition_1_busy                            ), //i
     .timeout                 (acquisition_1_timeout                         ), //i
     .captureError            (readout_captureError                          ), //i
@@ -512,25 +505,25 @@ module AlkaidChipTop (
     .txClk              (txClk                          ), //i
     .txReset            (txReset                        ), //i
     .words_valid        (linkTx_1_words_valid           ), //o
-    .words_ready        (txWords_ready                  ), //i
+    .words_ready        (serializer_core_words_ready    ), //i
     .words_payload      (linkTx_1_words_payload[19:0]   ), //o
     .clk                (clk                            ), //i
     .reset              (reset                          )  //i
   );
-  Serializer20 serializer (
-    .words_valid   (1'b0                  ), //i
-    .words_ready   (serializer_words_ready), //o
-    .words_payload (20'h0                 ), //i
-    .serialValid   (serializer_serialValid), //o
-    .serialBit     (serializer_serialBit  ), //o
-    .endOfWord     (serializer_endOfWord  ), //o
-    .clk           (clk                   ), //i
-    .reset         (reset                 )  //i
+  Serializer20 serializer_core (
+    .words_valid   (linkTx_1_words_valid        ), //i
+    .words_ready   (serializer_core_words_ready ), //o
+    .words_payload (linkTx_1_words_payload[19:0]), //i
+    .serialValid   (serializer_core_serialValid ), //o
+    .serialBit     (serializer_core_serialBit   ), //o
+    .endOfWord     (serializer_core_endOfWord   ), //o
+    .txClk         (txClk                       ), //i
+    .txReset       (txReset                     )  //i
   );
   assign spiMiso = spiTransport_1_miso;
   assign spiMisoEnable = spiTransport_1_misoEnable;
   assign acquisition_1_trigger_valid = (externalTrigger_valid || config_1_softTrigger_valid);
-  assign externalTrigger_ready = (acquisition_1_trigger_ready && externalTrigger_valid);
+  assign externalTrigger_ready = acquisition_1_trigger_ready;
   assign config_1_softTrigger_ready = (acquisition_1_trigger_ready && (! externalTrigger_valid));
   assign acquisition_1_cancel = (cancel || config_1_cancelPulse);
   assign adcResults_0_ready = acquisition_1_results_0_ready;
@@ -543,11 +536,9 @@ module AlkaidChipTop (
   assign adcResults_7_ready = acquisition_1_results_7_ready;
   assign adcResults_8_ready = acquisition_1_results_8_ready;
   assign adcResults_9_ready = acquisition_1_results_9_ready;
-  assign txWords_valid = linkTx_1_words_valid;
-  assign txWords_payload = linkTx_1_words_payload;
-  assign serialValid = serializer_serialValid;
-  assign serialBit = serializer_serialBit;
-  assign endOfWord = serializer_endOfWord;
+  assign serialValid = serializer_core_serialValid;
+  assign serialBit = serializer_core_serialBit;
+  assign endOfWord = serializer_core_endOfWord;
   assign afeReset = acquisition_1_afeReset;
   assign integrate = acquisition_1_integrate;
   assign sampleHold = acquisition_1_sampleHold;
@@ -578,5 +569,6 @@ module AlkaidChipTop (
   assign groupBias_7 = config_1_groupBias_7;
   assign groupBias_8 = config_1_groupBias_8;
   assign groupBias_9 = config_1_groupBias_9;
+  assign biasEnable = config_1_biasEnable;
 
 endmodule

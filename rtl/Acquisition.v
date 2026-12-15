@@ -1,5 +1,6 @@
 // Generator : SpinalHDL v1.12.3    git head : 591e64062329e5e2e2b81f4d52422948053edb97
 // Component : Acquisition
+// Git hash  : b0a618e1bfd1e51b168f34b120bf234907710783
 
 `timescale 1ns/1ps 
 module Acquisition (

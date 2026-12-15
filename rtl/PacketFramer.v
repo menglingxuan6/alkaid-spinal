@@ -1,5 +1,6 @@
 // Generator : SpinalHDL v1.12.3    git head : 591e64062329e5e2e2b81f4d52422948053edb97
 // Component : PacketFramer
+// Git hash  : b0a618e1bfd1e51b168f34b120bf234907710783
 
 `timescale 1ns/1ps 
 module PacketFramer (
@@ -30,6 +31,13 @@ module PacketFramer (
   wire                bytes_fire;
   wire                sample_fire;
   wire                when_PacketFramer_l90;
+  wire       [15:0]   _zz_crc;
+  wire       [15:0]   _zz_crc_1;
+  wire       [15:0]   _zz_crc_2;
+  wire       [15:0]   _zz_crc_3;
+  wire       [15:0]   _zz_crc_4;
+  wire       [15:0]   _zz_crc_5;
+  wire       [15:0]   _zz_crc_6;
   wire                when_PacketFramer_l92;
   `ifndef SYNTHESIS
   reg [95:0] phase_2_string;
@@ -133,6 +141,13 @@ module PacketFramer (
   assign bytes_fire = (bytes_valid && bytes_ready);
   assign sample_fire = (sample_valid && sample_ready);
   assign when_PacketFramer_l90 = (phase_2 == Phase_1_CrcLow);
+  assign _zz_crc = ({crc[14 : 0],1'b0} ^ ((crc[15] ^ bytes_payload_data[7]) ? 16'h1021 : 16'h0));
+  assign _zz_crc_1 = ({_zz_crc[14 : 0],1'b0} ^ ((_zz_crc[15] ^ bytes_payload_data[6]) ? 16'h1021 : 16'h0));
+  assign _zz_crc_2 = ({_zz_crc_1[14 : 0],1'b0} ^ ((_zz_crc_1[15] ^ bytes_payload_data[5]) ? 16'h1021 : 16'h0));
+  assign _zz_crc_3 = ({_zz_crc_2[14 : 0],1'b0} ^ ((_zz_crc_2[15] ^ bytes_payload_data[4]) ? 16'h1021 : 16'h0));
+  assign _zz_crc_4 = ({_zz_crc_3[14 : 0],1'b0} ^ ((_zz_crc_3[15] ^ bytes_payload_data[3]) ? 16'h1021 : 16'h0));
+  assign _zz_crc_5 = ({_zz_crc_4[14 : 0],1'b0} ^ ((_zz_crc_4[15] ^ bytes_payload_data[2]) ? 16'h1021 : 16'h0));
+  assign _zz_crc_6 = ({_zz_crc_5[14 : 0],1'b0} ^ ((_zz_crc_5[15] ^ bytes_payload_data[1]) ? 16'h1021 : 16'h0));
   assign when_PacketFramer_l92 = (phase_2 != Phase_1_CrcHigh);
   always @(posedge clk) begin
     if(reset) begin
@@ -193,7 +208,7 @@ module PacketFramer (
           crc <= 16'hffff;
         end else begin
           if(when_PacketFramer_l92) begin
-            crc <= 16'h0;
+            crc <= ({_zz_crc_6[14 : 0],1'b0} ^ ((_zz_crc_6[15] ^ bytes_payload_data[0]) ? 16'h1021 : 16'h0));
           end
         end
       end
