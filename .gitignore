@@ -4,3 +4,4 @@ target/
 .vscode/
 .scala-build/
 *.log
+.DS_Store

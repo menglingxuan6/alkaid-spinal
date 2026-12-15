@@ -15,3 +15,5 @@ object AlkaidConfig {
   // 一个完整样本被扩展为16位，低3位为保留填充
   val SamplePaddingWidth = 3
 }
+
+//啊啊啊啊啊啊
