@@ -5,6 +5,7 @@ object AlkaidConfig {
   // 当前阵列为10组，每组12通道，共120通道
   val GroupCount        = 10
   val ChannelsPerGroup  = 12
+  // 通道号和组号均使用 4 位无符号数表示，覆盖各自的有效编号范围。
   val ChannelWidth      = 4
   val GroupWidth        = 4
 
@@ -12,6 +13,7 @@ object AlkaidConfig {
   val AdcWidth          = 12
   val WordWidth         = 16
 
-  // 一个完整样本被扩展为16位，低3位为保留填充
+  // 16 位样本 = 12 位 ADC 结果 + 1 位增益状态 + 3 位固定填充。
+  // bit[15:4] 为 ADC，bit[3] 为增益，bit[2:0] 为固定 0。
   val SamplePaddingWidth = 3
 }
