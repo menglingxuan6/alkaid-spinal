@@ -108,13 +108,12 @@ case class LineEncoder() extends Component {
       is(B"101") { out4 := B"1010" }
       is(B"110") { out4 := B"0110" }
       is(B"111") {
-        // D.x.7 使用专门的选择逻辑：同时考虑前 6 位码字的最低位以及中间 RD。
-        // 用 out6(0) 判断 6 位码字的末尾比特，再选择对应的 4 位码字。
-        when(out6(0)) {
-          out4 := Mux(rdAfter6, B"0001", B"0111")
-        } otherwise {
-          out4 := Mux(rdAfter6, B"1000", B"1110")
-        }
+        // D.x.7 默认用 P7，仅在指定的 x 和中间 RD 组合下选用 A7。
+        val alternateNeg = raw5 === 17 || raw5 === 18 || raw5 === 20
+        val alternatePos = raw5 === 11 || raw5 === 13 || raw5 === 14
+        out4 := Mux(rdAfter6,
+          Mux(alternatePos, B"1000", B"0001"),
+          Mux(alternateNeg, B"0111", B"1110"))
       }
     }
   }

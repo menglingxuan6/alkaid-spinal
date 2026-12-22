@@ -37,6 +37,8 @@ case class ConfigRegisters() extends Component {
     val timeout       = in Bool()
     val captureError  = in Bool()
     val buffersFull   = in Bool()
+    val spiError      = in Bool()
+    val committing    = out Bool()
 
     // 软件触发为可等待的 Event 握手，取消采集为单周期命令脉冲。
     val softTrigger   = master(Event)
@@ -176,6 +178,7 @@ case class ConfigRegisters() extends Component {
   // 地址 0x02 的 bit0 写 1 请求提交；仅在采集空闲时接受。
   val commitRequest  = accessFire && write && (address === 2) && writeData(0)
   val commitAccepted = commitRequest && !io.busy
+  io.committing := commitAccepted
 
   // 八、软件触发握手：保持有效直到采集模块真正接收。
   io.softTrigger.valid := triggerPending
@@ -247,8 +250,8 @@ case class ConfigRegisters() extends Component {
   when(io.timeout) { timeoutSticky := True }
   when(io.captureError) { captureErrorSticky := True }
 
-  // 非法访问记录错误。
-  when(accessFire && badAddress) {
+  // 协议格式、传输和寄存器访问错误共用状态 bit3，均由写 1 清除。
+  when(io.spiError || (accessFire && badAddress)) {
     accessErrorSticky := True
   }
 

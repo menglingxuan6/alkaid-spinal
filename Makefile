@@ -9,7 +9,9 @@ RTL_FILES := $(shell tr '\n' ' ' < rtl/AlkaidChipTop.lst)
 SIM_FLAGS := --binary --timing --Wno-PINMISSING --Wno-UNUSEDSIGNAL \
 	--Wno-PINCONNECTEMPTY --Wno-BLKSEQ --Wno-DECLFILENAME
 
-.PHONY: compile gen lint synth test clean
+EXTRA_TESTS := tb_encoder_sweep tb_spi_edges tb_spi_transport tb_acquisition tb_frame_store tb_stream
+
+.PHONY: compile gen lint synth test clean reference $(EXTRA_TESTS) generic gate formal verify dc-check dc
 
 compile:
 	$(SBT) -batch compile
@@ -22,9 +24,38 @@ lint:
 		-Wno-UNUSEDSIGNAL --top-module AlkaidChipTop -Irtl $(RTL_FILES)
 
 synth:
-	$(YOSYS) -q -p "read_verilog $(RTL_FILES); hierarchy -check -top AlkaidChipTop; proc; check"
+	$(YOSYS) -q -p "read_verilog $(RTL_FILES); hierarchy -check -top AlkaidChipTop; proc; check -assert; scc -expect 0"
 
-test:
+generic:
+	@mkdir -p build
+	$(YOSYS) -l build/generic.log -q -p "read_verilog $(RTL_FILES); synth -top AlkaidChipTop; check -assert; stat; write_verilog -noattr build/generic.v"
+
+gate: generic
+	SDKROOT="$(SIM_SDKROOT)" $(VERILATOR) $(SIM_FLAGS) -Wno-TIMESCALEMOD \
+		--top-module tb_top_serial --Mdir build/gate -o Vgate build/generic.v sim/tb_top_serial.sv
+	./build/gate/Vgate
+
+formal:
+	@mkdir -p build
+	$(YOSYS) -q -l build/serializer_sat.log -p "read_verilog -sv rtl/Serializer20.v sim/serializer_properties.sv; prep -top serializer_properties -flatten; sat -seq 44 -set-at 1 reset 1 -prove-skip 1 -prove mismatch 0 -verify -timeout 45"
+
+verify: lint synth test gate formal
+
+dc-check:
+	tclsh asic/prepare_dc.tcl
+
+dc:
+	tclsh asic/prepare_dc.tcl --run
+
+reference:
+	python3 sim/reference.py
+
+$(EXTRA_TESTS): reference
+	SDKROOT="$(SIM_SDKROOT)" $(VERILATOR) $(SIM_FLAGS) --top-module $@ \
+		--Mdir build/$@ -o Vtest $(RTL_FILES) sim/$@.sv
+	./build/$@/Vtest
+
+test: $(EXTRA_TESTS)
 	@mkdir -p build
 	SDKROOT="$(SIM_SDKROOT)" $(VERILATOR) $(SIM_FLAGS) \
 		--top-module tb_line_encoder --Mdir build/tb_line_encoder -o Vline \

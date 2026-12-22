@@ -1,6 +1,6 @@
 // Generator : SpinalHDL v1.12.3    git head : 591e64062329e5e2e2b81f4d52422948053edb97
 // Component : LinkTx
-// Git hash  : b0a618e1bfd1e51b168f34b120bf234907710783
+// Git hash  : 0c2cd1765ec87bb542e7dc0a5e8ff514c3dceeb9
 
 `timescale 1ns/1ps 
 module LinkTx (
@@ -36,15 +36,15 @@ module LinkTx (
   reg        [7:0]    firstByte;
   reg                 haveFirstByte;
   wire                bytes_fire;
-  wire                when_LinkTx_l38;
+  wire                when_LinkTx_l50;
   reg                 tx_sendingFrame;
   reg                 tx_secondByte;
   wire                tx_encoder_bytes_fire;
-  wire                when_LinkTx_l66;
+  wire                when_LinkTx_l89;
   reg        [9:0]    tx_firstSymbol;
   reg                 tx_secondSymbol;
   wire                tx_encoder_symbols_fire;
-  wire                when_LinkTx_l81;
+  wire                when_LinkTx_l109;
 
   StreamFifoCC pairs (
     .io_push_valid        (pairs_io_push_valid             ), //i
@@ -77,7 +77,7 @@ module LinkTx (
   assign pairs_io_push_valid = (haveFirstByte && bytes_valid);
   assign pairs_io_push_payload_data = {firstByte,bytes_payload_data};
   assign bytes_fire = (bytes_valid && bytes_ready);
-  assign when_LinkTx_l38 = (! haveFirstByte);
+  assign when_LinkTx_l50 = (! haveFirstByte);
   assign tx_encoder_bytes_valid = ((! tx_sendingFrame) || pairs_io_pop_valid);
   always @(*) begin
     tx_encoder_bytes_payload_data = 8'hbc;
@@ -89,19 +89,19 @@ module LinkTx (
   assign tx_encoder_bytes_payload_isK = (! tx_sendingFrame);
   assign pairs_io_pop_ready = ((tx_sendingFrame && tx_secondByte) && tx_encoder_bytes_ready);
   assign tx_encoder_bytes_fire = (tx_encoder_bytes_valid && tx_encoder_bytes_ready);
-  assign when_LinkTx_l66 = (8'h7b <= pairs_io_popOccupancy);
+  assign when_LinkTx_l89 = (8'h7b <= pairs_io_popOccupancy);
   assign tx_encoder_symbols_ready = ((! tx_secondSymbol) || words_ready);
   assign words_valid = (tx_secondSymbol && tx_encoder_symbols_valid);
   assign words_payload = {tx_firstSymbol,tx_encoder_symbols_payload};
   assign tx_encoder_symbols_fire = (tx_encoder_symbols_valid && tx_encoder_symbols_ready);
-  assign when_LinkTx_l81 = (! tx_secondSymbol);
+  assign when_LinkTx_l109 = (! tx_secondSymbol);
   always @(posedge clk) begin
     if(reset) begin
       firstByte <= 8'h0;
       haveFirstByte <= 1'b0;
     end else begin
       if(bytes_fire) begin
-        if(when_LinkTx_l38) begin
+        if(when_LinkTx_l50) begin
           firstByte <= bytes_payload_data;
         end
         haveFirstByte <= (! haveFirstByte);
@@ -124,14 +124,14 @@ module LinkTx (
               tx_sendingFrame <= 1'b0;
             end
           end else begin
-            if(when_LinkTx_l66) begin
+            if(when_LinkTx_l89) begin
               tx_sendingFrame <= 1'b1;
             end
           end
         end
       end
       if(tx_encoder_symbols_fire) begin
-        if(when_LinkTx_l81) begin
+        if(when_LinkTx_l109) begin
           tx_firstSymbol <= tx_encoder_symbols_payload;
         end
         tx_secondSymbol <= (! tx_secondSymbol);

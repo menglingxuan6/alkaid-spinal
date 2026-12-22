@@ -1,6 +1,6 @@
 // Generator : SpinalHDL v1.12.3    git head : 591e64062329e5e2e2b81f4d52422948053edb97
 // Component : DigitalReadout
-// Git hash  : b0a618e1bfd1e51b168f34b120bf234907710783
+// Git hash  : 0c2cd1765ec87bb542e7dc0a5e8ff514c3dceeb9
 
 `timescale 1ns/1ps 
 module DigitalReadout (

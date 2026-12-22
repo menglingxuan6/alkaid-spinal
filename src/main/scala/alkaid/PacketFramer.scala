@@ -1,5 +1,5 @@
 package alkaid
-
+//包含了组帧状态机，CRC寄存器，CRC组合计算逻辑
 import spinal.core._
 import spinal.lib._
 
@@ -113,7 +113,7 @@ case class PacketFramer() extends Component {
       // 当前帧的 CRC 已发送完毕，重新装载初值用于下一帧。
       crc := B"16'hFFFF"
     } elsewhen (phase =/= Phase.CrcHigh) {
-      // 前 244 个字节参与计算，两个 CRC 字节排除在各自帧的校验计算之外。
+      // 前 244 个字节参与计算，两个 CRC 字节排除在各自帧的校验计算之外。//组帧器调用CRC
       crc := Crc16.update(io.bytes.payload.data, crc)
     }
   }

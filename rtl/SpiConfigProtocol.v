@@ -1,6 +1,6 @@
 // Generator : SpinalHDL v1.12.3    git head : 591e64062329e5e2e2b81f4d52422948053edb97
 // Component : SpiConfigProtocol
-// Git hash  : b0a618e1bfd1e51b168f34b120bf234907710783
+// Git hash  : 0c2cd1765ec87bb542e7dc0a5e8ff514c3dceeb9
 
 `timescale 1ns/1ps 
 module SpiConfigProtocol (
@@ -35,15 +35,15 @@ module SpiConfigProtocol (
   reg                 frameError_1;
   reg        [7:0]    statusLatch;
   reg        [2:0]    txIndex;
-  wire                when_SpiConfigProtocol_l62;
+  wire                when_SpiConfigProtocol_l75;
   wire                reservedBitsError;
   wire                validFrame;
   wire                tx_fire;
-  wire                when_SpiConfigProtocol_l97;
+  wire                when_SpiConfigProtocol_l116;
 
   assign rxAccept = 1'b1;
   assign readAddress = addr;
-  assign when_SpiConfigProtocol_l62 = (byteIndex != 4'b1111);
+  assign when_SpiConfigProtocol_l75 = (byteIndex != 4'b1111);
   assign reservedBitsError = (cmd[6 : 0] != 7'h0);
   assign validFrame = (((byteIndex == 4'b0100) && (! partialByte)) && (! reservedBitsError));
   assign configRequest_valid = (transactionEnd && validFrame);
@@ -72,7 +72,7 @@ module SpiConfigProtocol (
   end
 
   assign tx_fire = (tx_valid && tx_ready);
-  assign when_SpiConfigProtocol_l97 = (txIndex != 3'b100);
+  assign when_SpiConfigProtocol_l116 = (txIndex != 3'b100);
   assign frameError = frameError_1;
   always @(posedge clk) begin
     if(reset) begin
@@ -107,7 +107,7 @@ module SpiConfigProtocol (
           default : begin
           end
         endcase
-        if(when_SpiConfigProtocol_l62) begin
+        if(when_SpiConfigProtocol_l75) begin
           byteIndex <= (byteIndex + 4'b0001);
         end
       end
@@ -116,7 +116,7 @@ module SpiConfigProtocol (
         txIndex <= 3'b000;
       end
       if(tx_fire) begin
-        if(when_SpiConfigProtocol_l97) begin
+        if(when_SpiConfigProtocol_l116) begin
           txIndex <= (txIndex + 3'b001);
         end
       end

@@ -4,6 +4,7 @@
 // SPI 设置增益、提交配置并发出软触发 → 模拟十组 ADC 数据 → 采集和缓存 → 组帧/CRC → 8b/10b → 串行输出。
 // 测试台按位接收串行数据，将实际 10 位符号与黄金参考文件逐一比较。
 module tb_top_serial;
+  initial #2000000 $fatal(1, "FAIL: top serial timeout");
   // 一、基本常量：一帧 246 个字节编码为 246 个 10 位符号，另有帧间 K28.5 空闲码。
   localparam int FRAME_BYTES = 246;
   localparam logic [9:0] K285_RD_NEG = 10'b0011111010; // 0x0FA

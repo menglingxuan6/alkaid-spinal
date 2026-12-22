@@ -1,6 +1,6 @@
 // Generator : SpinalHDL v1.12.3    git head : 591e64062329e5e2e2b81f4d52422948053edb97
 // Component : Acquisition
-// Git hash  : b0a618e1bfd1e51b168f34b120bf234907710783
+// Git hash  : 0c2cd1765ec87bb542e7dc0a5e8ff514c3dceeb9
 
 `timescale 1ns/1ps 
 module Acquisition (
@@ -188,11 +188,11 @@ module Acquisition (
   wire                results_8_fire;
   wire                groups_9_fire;
   wire                results_9_fire;
-  wire                when_Acquisition_l132;
-  wire                when_Acquisition_l139;
-  wire                when_Acquisition_l147;
-  wire                when_Acquisition_l162;
-  wire                when_Acquisition_l163;
+  wire                when_Acquisition_l169;
+  wire                when_Acquisition_l177;
+  wire                when_Acquisition_l186;
+  wire                when_Acquisition_l204;
+  wire                when_Acquisition_l206;
   `ifndef SYNTHESIS
   reg [103:0] phase_2_string;
   `endif
@@ -317,11 +317,11 @@ module Acquisition (
   assign groups_9_payload_gain = gain_9[channel];
   assign groups_9_fire = (groups_9_valid && groups_9_ready);
   assign results_9_fire = (results_9_valid && results_9_ready);
-  assign when_Acquisition_l132 = (resetLeft == 16'h0001);
-  assign when_Acquisition_l139 = (integrationLeft == 16'h0001);
-  assign when_Acquisition_l147 = (settleLeft == 16'h0001);
-  assign when_Acquisition_l162 = (&rowDone);
-  assign when_Acquisition_l163 = (channel == 4'b1011);
+  assign when_Acquisition_l169 = (resetLeft == 16'h0001);
+  assign when_Acquisition_l177 = (integrationLeft == 16'h0001);
+  assign when_Acquisition_l186 = (settleLeft == 16'h0001);
+  assign when_Acquisition_l204 = (&rowDone);
+  assign when_Acquisition_l206 = (channel == 4'b1011);
   always @(posedge clk) begin
     if(reset) begin
       phase_2 <= Phase_Clean;
@@ -525,14 +525,14 @@ module Acquisition (
             end
           end
           Phase_ResetFrontend : begin
-            if(when_Acquisition_l132) begin
+            if(when_Acquisition_l169) begin
               phase_2 <= Phase_Integrate;
             end else begin
               resetLeft <= (resetLeft - 16'h0001);
             end
           end
           Phase_Integrate : begin
-            if(when_Acquisition_l139) begin
+            if(when_Acquisition_l177) begin
               settleLeft <= ((settleCycles == 16'h0) ? 16'h0001 : settleCycles);
               phase_2 <= Phase_Settle;
             end else begin
@@ -540,7 +540,7 @@ module Acquisition (
             end
           end
           Phase_Settle : begin
-            if(when_Acquisition_l147) begin
+            if(when_Acquisition_l186) begin
               rowCycles <= 16'h0;
               phase_2 <= Phase_Request;
             end else begin
@@ -555,8 +555,8 @@ module Acquisition (
           end
           default : begin
             rowCycles <= (rowCycles + 16'h0001);
-            if(when_Acquisition_l162) begin
-              if(when_Acquisition_l163) begin
+            if(when_Acquisition_l204) begin
+              if(when_Acquisition_l206) begin
                 phase_2 <= Phase_Idle;
               end else begin
                 channel <= (channel + 4'b0001);

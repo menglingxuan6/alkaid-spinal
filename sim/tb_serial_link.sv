@@ -3,6 +3,7 @@
 // 发送链路联合仿真：LinkTx 内部的异步 FIFO、编码器以及独立 Serializer20 模块。
 // 从系统域输送一帧 246 字节，再从串行位流恢复 10 位符号并核对数据与 K28.5 空闲码。
 module tb_serial_link;
+  initial #2000000 $fatal(1, "FAIL: serial link timeout");
   // 一、测试常量：帧长度及期望的 10 位码字。
   // K28.5 有 RD- 和 RD+ 两种极性；D0_0 是 RD- 时输入 0x00 对应的普通数据码。
   localparam int FRAME_BYTES = 246;

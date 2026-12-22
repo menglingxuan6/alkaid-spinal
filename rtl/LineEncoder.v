@@ -1,6 +1,6 @@
 // Generator : SpinalHDL v1.12.3    git head : 591e64062329e5e2e2b81f4d52422948053edb97
 // Component : LineEncoder
-// Git hash  : b0a618e1bfd1e51b168f34b120bf234907710783
+// Git hash  : 0c2cd1765ec87bb542e7dc0a5e8ff514c3dceeb9
 
 `timescale 1ns/1ps 
 module LineEncoder (
@@ -51,7 +51,6 @@ module LineEncoder (
   wire       [2:0]    _zz_out4_6;
   wire       [2:0]    _zz_out4_7;
   wire                _zz_out4_8;
-  wire                when_LineEncoder_l82;
   wire       [2:0]    _zz_rdAfter6_6;
   wire       [2:0]    _zz_rdAfter6_7;
   wire       [2:0]    _zz_rdAfter6_8;
@@ -296,11 +295,7 @@ module LineEncoder (
           out4 = 4'b0110;
         end
         default : begin
-          if(when_LineEncoder_l82) begin
-            out4 = (_zz_out4_8 ? 4'b0001 : 4'b0111);
-          end else begin
-            out4 = (_zz_out4_8 ? 4'b1000 : 4'b1110);
-          end
+          out4 = (_zz_out4_8 ? ((((raw5 == 5'h0b) || (raw5 == 5'h0d)) || (raw5 == 5'h0e)) ? 4'b1000 : 4'b0001) : ((((raw5 == 5'h11) || (raw5 == 5'h12)) || (raw5 == 5'h14)) ? 4'b0111 : 4'b1110));
         end
       endcase
     end
@@ -321,7 +316,6 @@ module LineEncoder (
   assign _zz_out4_6 = 3'b010;
   assign _zz_out4_7 = 3'b011;
   assign _zz_out4_8 = ((_zz__zz_out4_8 == 3'b011) ? rd : (! rd));
-  assign when_LineEncoder_l82 = out6[0];
   assign _zz_rdAfter6_6 = 3'b000;
   assign _zz_rdAfter6_7 = 3'b001;
   assign _zz_rdAfter6_8 = 3'b001;

@@ -1,6 +1,6 @@
 // Generator : SpinalHDL v1.12.3    git head : 591e64062329e5e2e2b81f4d52422948053edb97
 // Component : FrameStore
-// Git hash  : b0a618e1bfd1e51b168f34b120bf234907710783
+// Git hash  : 0c2cd1765ec87bb542e7dc0a5e8ff514c3dceeb9
 
 `timescale 1ns/1ps 
 module FrameStore (
@@ -144,28 +144,28 @@ module FrameStore (
   reg        [9:0]    done;
   wire                groups_0_fire;
   wire                start_fire;
-  wire                when_FrameStore_l50;
+  wire                when_FrameStore_l66;
   wire                groups_1_fire;
-  wire                when_FrameStore_l50_1;
+  wire                when_FrameStore_l66_1;
   wire                groups_2_fire;
-  wire                when_FrameStore_l50_2;
+  wire                when_FrameStore_l66_2;
   wire                groups_3_fire;
-  wire                when_FrameStore_l50_3;
+  wire                when_FrameStore_l66_3;
   wire                groups_4_fire;
-  wire                when_FrameStore_l50_4;
+  wire                when_FrameStore_l66_4;
   wire                groups_5_fire;
-  wire                when_FrameStore_l50_5;
+  wire                when_FrameStore_l66_5;
   wire                groups_6_fire;
-  wire                when_FrameStore_l50_6;
+  wire                when_FrameStore_l66_6;
   wire                groups_7_fire;
-  wire                when_FrameStore_l50_7;
+  wire                when_FrameStore_l66_7;
   wire                groups_8_fire;
-  wire                when_FrameStore_l50_8;
+  wire                when_FrameStore_l66_8;
   wire                groups_9_fire;
-  wire                when_FrameStore_l50_9;
+  wire                when_FrameStore_l66_9;
   wire                captureComplete;
   reg                 _zz_captureError;
-  wire                when_FrameStore_l60;
+  wire                when_FrameStore_l80;
   reg        [3:0]    readGroup;
   reg        [3:0]    readChannel;
   reg                 sampleValid;
@@ -177,10 +177,10 @@ module FrameStore (
   wire                endOfFrame;
   wire                sample_fire;
   wire                releaseBank;
-  wire                when_FrameStore_l101;
-  wire                when_FrameStore_l103;
-  wire                when_FrameStore_l101_1;
-  wire                when_FrameStore_l103_1;
+  wire                when_FrameStore_l132;
+  wire                when_FrameStore_l134;
+  wire                when_FrameStore_l132_1;
+  wire                when_FrameStore_l134_1;
   wire       [4:0]    readAddress;
   wire       [15:0]   outputs_0;
   wire       [15:0]   outputs_1;
@@ -450,47 +450,47 @@ module FrameStore (
   end
 
   assign start_fire = (start_valid && start_ready);
-  assign when_FrameStore_l50 = (accepted[0] && (! invalid[0]));
+  assign when_FrameStore_l66 = (accepted[0] && (! invalid[0]));
   assign groups_1_ready = ((capturing && (! abort)) && (expectedChannels_1 != 4'b1100));
   assign groups_1_fire = (groups_1_valid && groups_1_ready);
-  assign when_FrameStore_l50_1 = (accepted[1] && (! invalid[1]));
+  assign when_FrameStore_l66_1 = (accepted[1] && (! invalid[1]));
   assign groups_2_ready = ((capturing && (! abort)) && (expectedChannels_2 != 4'b1100));
   assign groups_2_fire = (groups_2_valid && groups_2_ready);
-  assign when_FrameStore_l50_2 = (accepted[2] && (! invalid[2]));
+  assign when_FrameStore_l66_2 = (accepted[2] && (! invalid[2]));
   assign groups_3_ready = ((capturing && (! abort)) && (expectedChannels_3 != 4'b1100));
   assign groups_3_fire = (groups_3_valid && groups_3_ready);
-  assign when_FrameStore_l50_3 = (accepted[3] && (! invalid[3]));
+  assign when_FrameStore_l66_3 = (accepted[3] && (! invalid[3]));
   assign groups_4_ready = ((capturing && (! abort)) && (expectedChannels_4 != 4'b1100));
   assign groups_4_fire = (groups_4_valid && groups_4_ready);
-  assign when_FrameStore_l50_4 = (accepted[4] && (! invalid[4]));
+  assign when_FrameStore_l66_4 = (accepted[4] && (! invalid[4]));
   assign groups_5_ready = ((capturing && (! abort)) && (expectedChannels_5 != 4'b1100));
   assign groups_5_fire = (groups_5_valid && groups_5_ready);
-  assign when_FrameStore_l50_5 = (accepted[5] && (! invalid[5]));
+  assign when_FrameStore_l66_5 = (accepted[5] && (! invalid[5]));
   assign groups_6_ready = ((capturing && (! abort)) && (expectedChannels_6 != 4'b1100));
   assign groups_6_fire = (groups_6_valid && groups_6_ready);
-  assign when_FrameStore_l50_6 = (accepted[6] && (! invalid[6]));
+  assign when_FrameStore_l66_6 = (accepted[6] && (! invalid[6]));
   assign groups_7_ready = ((capturing && (! abort)) && (expectedChannels_7 != 4'b1100));
   assign groups_7_fire = (groups_7_valid && groups_7_ready);
-  assign when_FrameStore_l50_7 = (accepted[7] && (! invalid[7]));
+  assign when_FrameStore_l66_7 = (accepted[7] && (! invalid[7]));
   assign groups_8_ready = ((capturing && (! abort)) && (expectedChannels_8 != 4'b1100));
   assign groups_8_fire = (groups_8_valid && groups_8_ready);
-  assign when_FrameStore_l50_8 = (accepted[8] && (! invalid[8]));
+  assign when_FrameStore_l66_8 = (accepted[8] && (! invalid[8]));
   assign groups_9_ready = ((capturing && (! abort)) && (expectedChannels_9 != 4'b1100));
   assign groups_9_fire = (groups_9_valid && groups_9_ready);
-  assign when_FrameStore_l50_9 = (accepted[9] && (! invalid[9]));
+  assign when_FrameStore_l66_9 = (accepted[9] && (! invalid[9]));
   assign captureComplete = (((capturing && (&done)) && (! (|invalid))) && (! abort));
   assign captureError = _zz_captureError;
-  assign when_FrameStore_l60 = ((abort || (|invalid)) || captureComplete);
+  assign when_FrameStore_l80 = ((abort || (|invalid)) || captureComplete);
   assign canRead = ((! sampleValid) || sample_ready);
   assign issueRead = ((_zz_issueRead && canRead) && (! (sampleValid && sampleLast)));
   assign endOfRow = (readGroup == 4'b1001);
   assign endOfFrame = (endOfRow && (readChannel == 4'b1011));
   assign sample_fire = (sample_valid && sample_ready);
   assign releaseBank = (sample_fire && sampleLast);
-  assign when_FrameStore_l101 = (captureComplete && (writeBank == 1'b0));
-  assign when_FrameStore_l103 = (releaseBank && (readBank == 1'b0));
-  assign when_FrameStore_l101_1 = (captureComplete && (writeBank == 1'b1));
-  assign when_FrameStore_l103_1 = (releaseBank && (readBank == 1'b1));
+  assign when_FrameStore_l132 = (captureComplete && (writeBank == 1'b0));
+  assign when_FrameStore_l134 = (releaseBank && (readBank == 1'b0));
+  assign when_FrameStore_l132_1 = (captureComplete && (writeBank == 1'b1));
+  assign when_FrameStore_l134_1 = (releaseBank && (readBank == 1'b1));
   assign readAddress = (_zz_readAddress + (readBank ? 5'h0c : 5'h0));
   assign _zz_outputs_0 = (issueRead && (readGroup == 4'b0000));
   assign outputs_0 = _zz_1_spinal_port1;
@@ -542,70 +542,70 @@ module FrameStore (
       if(start_fire) begin
         expectedChannels_0 <= 4'b0000;
       end else begin
-        if(when_FrameStore_l50) begin
+        if(when_FrameStore_l66) begin
           expectedChannels_0 <= (expectedChannels_0 + 4'b0001);
         end
       end
       if(start_fire) begin
         expectedChannels_1 <= 4'b0000;
       end else begin
-        if(when_FrameStore_l50_1) begin
+        if(when_FrameStore_l66_1) begin
           expectedChannels_1 <= (expectedChannels_1 + 4'b0001);
         end
       end
       if(start_fire) begin
         expectedChannels_2 <= 4'b0000;
       end else begin
-        if(when_FrameStore_l50_2) begin
+        if(when_FrameStore_l66_2) begin
           expectedChannels_2 <= (expectedChannels_2 + 4'b0001);
         end
       end
       if(start_fire) begin
         expectedChannels_3 <= 4'b0000;
       end else begin
-        if(when_FrameStore_l50_3) begin
+        if(when_FrameStore_l66_3) begin
           expectedChannels_3 <= (expectedChannels_3 + 4'b0001);
         end
       end
       if(start_fire) begin
         expectedChannels_4 <= 4'b0000;
       end else begin
-        if(when_FrameStore_l50_4) begin
+        if(when_FrameStore_l66_4) begin
           expectedChannels_4 <= (expectedChannels_4 + 4'b0001);
         end
       end
       if(start_fire) begin
         expectedChannels_5 <= 4'b0000;
       end else begin
-        if(when_FrameStore_l50_5) begin
+        if(when_FrameStore_l66_5) begin
           expectedChannels_5 <= (expectedChannels_5 + 4'b0001);
         end
       end
       if(start_fire) begin
         expectedChannels_6 <= 4'b0000;
       end else begin
-        if(when_FrameStore_l50_6) begin
+        if(when_FrameStore_l66_6) begin
           expectedChannels_6 <= (expectedChannels_6 + 4'b0001);
         end
       end
       if(start_fire) begin
         expectedChannels_7 <= 4'b0000;
       end else begin
-        if(when_FrameStore_l50_7) begin
+        if(when_FrameStore_l66_7) begin
           expectedChannels_7 <= (expectedChannels_7 + 4'b0001);
         end
       end
       if(start_fire) begin
         expectedChannels_8 <= 4'b0000;
       end else begin
-        if(when_FrameStore_l50_8) begin
+        if(when_FrameStore_l66_8) begin
           expectedChannels_8 <= (expectedChannels_8 + 4'b0001);
         end
       end
       if(start_fire) begin
         expectedChannels_9 <= 4'b0000;
       end else begin
-        if(when_FrameStore_l50_9) begin
+        if(when_FrameStore_l66_9) begin
           expectedChannels_9 <= (expectedChannels_9 + 4'b0001);
         end
       end
@@ -613,7 +613,7 @@ module FrameStore (
       if(start_fire) begin
         capturing <= 1'b1;
       end else begin
-        if(when_FrameStore_l60) begin
+        if(when_FrameStore_l80) begin
           capturing <= 1'b0;
         end
       end
@@ -640,17 +640,17 @@ module FrameStore (
       if(releaseBank) begin
         readBank <= (! readBank);
       end
-      if(when_FrameStore_l101) begin
+      if(when_FrameStore_l132) begin
         full_0 <= 1'b1;
       end else begin
-        if(when_FrameStore_l103) begin
+        if(when_FrameStore_l134) begin
           full_0 <= 1'b0;
         end
       end
-      if(when_FrameStore_l101_1) begin
+      if(when_FrameStore_l132_1) begin
         full_1 <= 1'b1;
       end else begin
-        if(when_FrameStore_l103_1) begin
+        if(when_FrameStore_l134_1) begin
           full_1 <= 1'b0;
         end
       end

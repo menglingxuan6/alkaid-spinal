@@ -3,6 +3,7 @@
 // 组帧器模块级自检查仿真。
 // 输入一帧 120 个 16 位样本，收集并核对 246 个输出字节、末字节标志和 CRC。
 module tb_packet_framer;
+  initial #100000 $fatal(1, "FAIL: packet framer timeout");
   // 一、时钟复位及组帧器的输入样本接口、输出字节接口。
   logic        clk = 0;
   logic        reset = 1;
@@ -137,10 +138,48 @@ module tb_packet_framer;
         $fatal(1, "FAIL: CRC expected %04h got %04h",
                expected_crc, {captured[244], captured[245]});
       end
-      // 所有检查通过后显示帧长度和计算出的 CRC（该测试向量预期为 0x4FCB）。
-      $display("PASS: PacketFramer produced 246 bytes with CRC-16/CCITT-FALSE %04h",
-               expected_crc);
+      if (expected_crc !== 16'h4FCB) $fatal(1, "FAIL: ramp reference CRC");
     end
+    // 紧接着送全零样本帧，在每一个字节上施加一拍反压，核验 CRC 重新装载及字节保持。
+    @(negedge clk);
+    bytes_ready = 0;
+    fork
+      begin
+        for (int i = 0; i < 120; i++) begin
+          @(negedge clk);
+          sample_valid = 1;
+          sample_payload_data = 0;
+          sample_payload_last = i == 119;
+          do @(posedge clk); while (!sample_ready);
+        end
+        @(negedge clk);
+        sample_valid = 0;
+        sample_payload_last = 0;
+      end
+      begin
+        for (int i = 0; i < 246; i++) begin
+          logic [7:0] expected_byte;
+          case (i)
+            0, 1: expected_byte = 8'hBC;
+            242, 243: expected_byte = 8'h3C;
+            244: expected_byte = 8'h9E;
+            245: expected_byte = 8'h45;
+            default: expected_byte = 0;
+          endcase
+          do @(posedge clk); while (!bytes_valid);
+          if (bytes_payload_data !== expected_byte || bytes_payload_last !== (i == 245))
+            $fatal(1, "FAIL: second frame stalled byte %0d", i);
+          @(negedge clk);
+          bytes_ready = 1;
+          @(posedge clk);
+          if (!bytes_valid || bytes_payload_data !== expected_byte || bytes_payload_last !== (i == 245))
+            $fatal(1, "FAIL: second frame accepted byte %0d", i);
+          @(negedge clk);
+          bytes_ready = 0;
+        end
+      end
+    join
+    $display("PASS: PacketFramer 2 x 246 bytes, CRC 4FCB/9E45, 246 stalled bytes");
     $finish;
   end
 endmodule

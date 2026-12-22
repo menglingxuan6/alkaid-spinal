@@ -1,6 +1,6 @@
 // Generator : SpinalHDL v1.12.3    git head : 591e64062329e5e2e2b81f4d52422948053edb97
 // Component : AlkaidChipTop
-// Git hash  : b0a618e1bfd1e51b168f34b120bf234907710783
+// Git hash  : 0c2cd1765ec87bb542e7dc0a5e8ff514c3dceeb9
 
 `timescale 1ns/1ps 
 module AlkaidChipTop (
@@ -84,9 +84,11 @@ module AlkaidChipTop (
   input  wire          reset
 );
 
+  wire                config_1_spiError;
   wire                config_1_softTrigger_ready;
   wire                acquisition_1_trigger_valid;
   wire                acquisition_1_cancel;
+  wire                acquisition_1_enable;
   wire                spiTransport_1_miso;
   wire                spiTransport_1_misoEnable;
   wire                spiTransport_1_rx_valid;
@@ -109,6 +111,7 @@ module AlkaidChipTop (
   wire       [15:0]   spiProtocol_configRequest_payload_data;
   wire                config_1_request_ready;
   wire       [15:0]   config_1_readData;
+  wire                config_1_committing;
   wire                config_1_softTrigger_valid;
   wire                config_1_cancelPulse;
   wire                config_1_acquisitionEnable;
@@ -282,6 +285,8 @@ module AlkaidChipTop (
     .timeout                 (acquisition_1_timeout                         ), //i
     .captureError            (readout_captureError                          ), //i
     .buffersFull             (readout_buffersFull                           ), //i
+    .spiError                (config_1_spiError                             ), //i
+    .committing              (config_1_committing                           ), //o
     .softTrigger_valid       (config_1_softTrigger_valid                    ), //o
     .softTrigger_ready       (config_1_softTrigger_ready                    ), //i
     .cancelPulse             (config_1_cancelPulse                          ), //o
@@ -321,7 +326,7 @@ module AlkaidChipTop (
     .trigger_valid            (acquisition_1_trigger_valid                ), //i
     .trigger_ready            (acquisition_1_trigger_ready                ), //o
     .cancel                   (acquisition_1_cancel                       ), //i
-    .enable                   (config_1_acquisitionEnable                 ), //i
+    .enable                   (acquisition_1_enable                       ), //i
     .integrationCycles        (config_1_integrationCycles[15:0]           ), //i
     .settleCycles             (config_1_settleCycles[15:0]                ), //i
     .watchdogCycles           (config_1_watchdogCycles[15:0]              ), //i
@@ -522,10 +527,12 @@ module AlkaidChipTop (
   );
   assign spiMiso = spiTransport_1_miso;
   assign spiMisoEnable = spiTransport_1_misoEnable;
+  assign config_1_spiError = ((spiProtocol_frameError || spiTransport_1_rxOverflow) || spiTransport_1_txUnderflow);
   assign acquisition_1_trigger_valid = (externalTrigger_valid || config_1_softTrigger_valid);
   assign externalTrigger_ready = acquisition_1_trigger_ready;
   assign config_1_softTrigger_ready = (acquisition_1_trigger_ready && (! externalTrigger_valid));
   assign acquisition_1_cancel = (cancel || config_1_cancelPulse);
+  assign acquisition_1_enable = (config_1_acquisitionEnable && (! config_1_committing));
   assign adcResults_0_ready = acquisition_1_results_0_ready;
   assign adcResults_1_ready = acquisition_1_results_1_ready;
   assign adcResults_2_ready = acquisition_1_results_2_ready;

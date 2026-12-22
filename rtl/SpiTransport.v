@@ -1,6 +1,6 @@
 // Generator : SpinalHDL v1.12.3    git head : 591e64062329e5e2e2b81f4d52422948053edb97
 // Component : SpiTransport
-// Git hash  : b0a618e1bfd1e51b168f34b120bf234907710783
+// Git hash  : 0c2cd1765ec87bb542e7dc0a5e8ff514c3dceeb9
 
 `timescale 1ns/1ps 
 module SpiTransport (
@@ -45,7 +45,7 @@ module SpiTransport (
   wire                firstBit;
   wire                lastBit;
   wire       [7:0]    received;
-  wire                when_SpiTransport_l83;
+  wire                when_SpiTransport_l106;
 
   (* keep_hierarchy = "TRUE" *) BufferCC sclk_buffercc (
     .io_dataIn  (sclk                    ), //i
@@ -86,7 +86,7 @@ module SpiTransport (
   assign rxOverflow = (lastBit && (! rxAccept));
   assign tx_ready = (firstBit && txAvailable);
   assign txUnderflow = (firstBit && (! txAvailable));
-  assign when_SpiTransport_l83 = (start || (falling && finishingByte));
+  assign when_SpiTransport_l106 = (start || (falling && finishingByte));
   always @(posedge clk) begin
     if(reset) begin
       previousSclk <= 1'b0;
@@ -112,7 +112,7 @@ module SpiTransport (
           finishingByte <= 1'b0;
         end
       end
-      if(when_SpiTransport_l83) begin
+      if(when_SpiTransport_l106) begin
         txShift <= (tx_valid ? tx_payload : 8'h0);
         txAvailable <= tx_valid;
       end else begin

@@ -98,7 +98,7 @@ module tb_line_encoder;
     // 后续数据继续检查当前实现的编码映射及 RD 更新。
     expect_symbol(8'hD7, 1'b0, 10'b1110100110);
     expect_symbol(8'h1C, 1'b0, 10'b0011100100);
-    expect_symbol(8'hE3, 1'b0, 10'b1100010111);
+    expect_symbol(8'hE3, 1'b0, 10'b1100011110); // D3.7，RD- 使用 P7
     expect_symbol(8'h07, 1'b0, 10'b0001110100);
     expect_symbol(8'hF8, 1'b0, 10'b1100110001);
     // 相同的 0xBC 输入分别以 isK=0 和 isK=1 测试，验证普通数据与控制码的区别。

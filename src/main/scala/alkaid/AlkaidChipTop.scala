@@ -105,6 +105,7 @@ case class AlkaidChipTop() extends Component {
   config.io.timeout      := acquisition.io.timeout
   config.io.captureError := readout.io.captureError
   config.io.buffersFull  := readout.io.buffersFull
+  config.io.spiError     := spiProtocol.io.frameError || spiTransport.io.rxOverflow || spiTransport.io.txUnderflow
 
   // 六、外部触发和软件触发仲裁：任意一个有效都可以提出采集请求。
   // 两者同时有效时外部触发优先，软件触发继续保持 pending，直到下次被接收。
@@ -115,7 +116,8 @@ case class AlkaidChipTop() extends Component {
   acquisition.io.cancel := io.cancel || config.io.cancelPulse
 
   // 七、活动配置连接到采集控制，决定模拟复位、积分、稳定等待、转换超时及增益。
-  acquisition.io.enable             := config.io.acquisitionEnable
+  // 提交当拍暂停接收触发，使下一次握手锁存的增益和时序与模拟输出一致。
+  acquisition.io.enable            := config.io.acquisitionEnable && !config.io.committing
   acquisition.io.integrationCycles := config.io.integrationCycles
   acquisition.io.settleCycles      := config.io.settleCycles
   acquisition.io.watchdogCycles    := config.io.watchdogCycles

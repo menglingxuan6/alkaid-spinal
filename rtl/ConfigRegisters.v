@@ -1,6 +1,6 @@
 // Generator : SpinalHDL v1.12.3    git head : 591e64062329e5e2e2b81f4d52422948053edb97
 // Component : ConfigRegisters
-// Git hash  : b0a618e1bfd1e51b168f34b120bf234907710783
+// Git hash  : 0c2cd1765ec87bb542e7dc0a5e8ff514c3dceeb9
 
 `timescale 1ns/1ps 
 module ConfigRegisters (
@@ -15,6 +15,8 @@ module ConfigRegisters (
   input  wire          timeout,
   input  wire          captureError,
   input  wire          buffersFull,
+  input  wire          spiError,
+  output wire          committing,
   output wire          softTrigger_valid,
   input  wire          softTrigger_ready,
   output wire          cancelPulse,
@@ -116,13 +118,13 @@ module ConfigRegisters (
   wire                commitRequest;
   wire                commitAccepted;
   wire                softTrigger_fire;
-  wire                when_ConfigRegisters_l161;
-  wire                when_ConfigRegisters_l167;
-  wire                when_ConfigRegisters_l168;
-  wire                when_ConfigRegisters_l169;
-  wire                when_ConfigRegisters_l172;
-  wire                when_ConfigRegisters_l206;
-  wire                when_ConfigRegisters_l218;
+  wire                when_ConfigRegisters_l190;
+  wire                when_ConfigRegisters_l198;
+  wire                when_ConfigRegisters_l199;
+  wire                when_ConfigRegisters_l200;
+  wire                when_ConfigRegisters_l204;
+  wire                when_ConfigRegisters_l242;
+  wire                when_ConfigRegisters_l254;
 
   assign acquisitionEnable = control[0];
   assign biasEnable = control[1];
@@ -284,16 +286,17 @@ module ConfigRegisters (
   assign badAddress = (request_payload_write ? (! writable) : (! readable));
   assign commitRequest = (((accessFire && request_payload_write) && (request_payload_address == 8'h02)) && request_payload_data[0]);
   assign commitAccepted = (commitRequest && (! busy));
+  assign committing = commitAccepted;
   assign softTrigger_valid = triggerPending;
   assign softTrigger_fire = (softTrigger_valid && softTrigger_ready);
-  assign when_ConfigRegisters_l161 = (accessFire && request_payload_write);
-  assign when_ConfigRegisters_l167 = request_payload_data[1];
-  assign when_ConfigRegisters_l168 = request_payload_data[2];
-  assign when_ConfigRegisters_l169 = request_payload_data[3];
-  assign when_ConfigRegisters_l172 = request_payload_data[0];
-  assign when_ConfigRegisters_l206 = (commitRequest && busy);
+  assign when_ConfigRegisters_l190 = (accessFire && request_payload_write);
+  assign when_ConfigRegisters_l198 = request_payload_data[1];
+  assign when_ConfigRegisters_l199 = request_payload_data[2];
+  assign when_ConfigRegisters_l200 = request_payload_data[3];
+  assign when_ConfigRegisters_l204 = request_payload_data[0];
+  assign when_ConfigRegisters_l242 = (commitRequest && busy);
   assign cancelPulse = (((accessFire && request_payload_write) && (request_payload_address == 8'h04)) && request_payload_data[0]);
-  assign when_ConfigRegisters_l218 = (accessFire && badAddress);
+  assign when_ConfigRegisters_l254 = (spiError || (accessFire && badAddress));
   assign integrationCycles = integrationActive;
   assign settleCycles = settleActive;
   assign watchdogCycles = watchdogActive;
@@ -381,24 +384,24 @@ module ConfigRegisters (
       if(softTrigger_fire) begin
         triggerPending <= 1'b0;
       end
-      if(when_ConfigRegisters_l161) begin
+      if(when_ConfigRegisters_l190) begin
         case(request_payload_address)
           8'h0 : begin
             control <= request_payload_data;
           end
           8'h01 : begin
-            if(when_ConfigRegisters_l167) begin
+            if(when_ConfigRegisters_l198) begin
               timeoutSticky <= 1'b0;
             end
-            if(when_ConfigRegisters_l168) begin
+            if(when_ConfigRegisters_l199) begin
               captureErrorSticky <= 1'b0;
             end
-            if(when_ConfigRegisters_l169) begin
+            if(when_ConfigRegisters_l200) begin
               accessErrorSticky <= 1'b0;
             end
           end
           8'h03 : begin
-            if(when_ConfigRegisters_l172) begin
+            if(when_ConfigRegisters_l204) begin
               triggerPending <= 1'b1;
             end
           end
@@ -551,7 +554,7 @@ module ConfigRegisters (
         groupBiasActive_8 <= groupBiasShadow_8;
         groupBiasActive_9 <= groupBiasShadow_9;
       end
-      if(when_ConfigRegisters_l206) begin
+      if(when_ConfigRegisters_l242) begin
         accessErrorSticky <= 1'b1;
       end
       if(timeout) begin
@@ -560,7 +563,7 @@ module ConfigRegisters (
       if(captureError) begin
         captureErrorSticky <= 1'b1;
       end
-      if(when_ConfigRegisters_l218) begin
+      if(when_ConfigRegisters_l254) begin
         accessErrorSticky <= 1'b1;
       end
     end
